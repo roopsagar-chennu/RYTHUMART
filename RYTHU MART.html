@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RYTHU MART - Farmer Marketplace</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f8f0;color:#263328}
+header{background:#176b36;color:white;padding:18px;text-align:center}
+header h1{font-size:28px}
+header p{margin-top:5px}
+.container{max-width:1050px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 14px #0001;margin-bottom:18px}
+h2{color:#176b36;margin-bottom:15px}
+h3{margin:10px 0}
+button{border:0;padding:11px 17px;border-radius:7px;background:#218342;color:white;cursor:pointer;margin:5px}
+button:hover{background:#125c2c}
+button.red{background:#c0392b}
+button.gray{background:#65736a}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd7cd;border-radius:7px;font-size:15px}
+label{font-weight:bold}
+.role-grid,.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.role{padding:25px;text-align:center;border:1px solid #dce8dc;border-radius:10px}
+.role button{width:100%;margin-top:15px}
+.product{border:1px solid #dce8dc;padding:14px;border-radius:10px}
+.product img{width:100%;height:150px;object-fit:cover;border-radius:7px;background:#eee}
+.status{font-weight:bold;color:#b87900}
+.status.APPROVED{color:green}
+.status.REJECTED{color:#c0392b}
+.small{font-size:13px;color:#647064}
+.hidden{display:none!important}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+hr{border:0;border-top:1px solid #ddd;margin:15px 0}
+.empty{text-align:center;padding:25px;color:#687468}
+footer{text-align:center;padding:25px;color:#667}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌱 RYTHU MART</h1>
+<p>Connecting Farmers and Customers Directly</p>
+</header>
+
+<div class="container">
+
+<!-- HOME -->
+<section id="home" class="card">
+<h2>Welcome to RYTHU MART</h2>
+<p>Select your account type to continue.</p>
+<div class="role-grid" style="margin-top:20px">
+<div class="role">
+<h2>🛡️ Admin</h2>
+<p>Manage and approve farmer products.</p>
+<button onclick="showLogin('Admin')">Admin Login</button>
+</div>
+<div class="role">
+<h2>👨‍🌾 Farmer</h2>
+<p>Register and submit your products.</p>
+<button onclick="showRegister('Farmer')">Farmer Create Account</button>
+<button class="gray" onclick="showLogin('Farmer')">Farmer Login</button>
+</div>
+<div class="role">
+<h2>🛒 Customer</h2>
+<p>Explore approved farm products.</p>
+<button onclick="showRegister('Customer')">Customer Create Account</button>
+<button class="gray" onclick="showLogin('Customer')">Customer Login</button>
+</div>
+</div>
+</section>
+
+<!-- REGISTER -->
+<section id="register" class="card hidden">
+<h2>Create Account</h2>
+<p id="registerRoleText"></p>
+<form id="registerForm">
+<label>Full Name</label>
+<input id="regName" required placeholder="Enter your name">
+<label>Email</label>
+<input id="regEmail" type="email" required placeholder="Enter email">
+<label>Mobile Number</label>
+<input id="regMobile" type="tel" required pattern="[0-9]{10}" placeholder="10-digit mobile number">
+<label>Password</label>
+<input id="regPassword" type="password" required minlength="6" placeholder="Create password">
+<label>Confirm Password</label>
+<input id="regConfirm" type="password" required minlength="6" placeholder="Confirm password">
+<button type="submit">Create Account</button>
+<button type="button" class="gray" onclick="goHome()">Back</button>
+</form>
+</section>
+
+<!-- LOGIN -->
+<section id="login" class="card hidden">
+<h2>Login</h2>
+<p id="loginRoleText"></p>
+<form id="loginForm">
+<label>Email</label>
+<input id="loginEmail" type="email" required placeholder="Enter email">
+<label>Password</label>
+<input id="loginPassword" type="password" required placeholder="Enter password">
+<button type="submit">Login</button>
+<button type="button" class="gray" onclick="goHome()">Back</button>
+</form>
+</section>
+
+<!-- FARMER DASHBOARD -->
+<section id="farmerDashboard" class="hidden">
+<div class="topbar">
+<h2>👨‍🌾 Farmer Dashboard</h2>
+<button class="red" onclick="logout()">Logout</button>
+</div>
+<div class="card">
+<h3>Welcome, <span id="farmerName"></span></h3>
+<p>Submit your agricultural products for Admin approval.</p>
+</div>
+<div class="card">
+<h2>Submit New Product</h2>
+<form id="productForm">
+<label>Product Name</label>
+<input id="productName" required placeholder="Example: Tomato">
+<label>Category</label>
+<select id="productCategory" required>
+<option value="">Select category</option>
+<option>Vegetables</option>
+<option>Fruits</option>
+<option>Grains</option>
+<option>Seeds</option>
+<option>Other</option>
+</select>
+<label>Price (₹ per kg / unit)</label>
+<input id="productPrice" type="number" min="1" required>
+<label>Available Quantity</label>
+<input id="productQuantity" required placeholder="Example: 100 kg">
+<label>Product Description</label>
+<textarea id="productDescription" placeholder="Describe your product"></textarea>
+<label>Product Image (optional)</label>
+<input id="productImage" type="file" accept="image/*">
+<button type="submit">Submit Product for Approval</button>
+</form>
+</div>
+<div class="card">
+<h2>My Submitted Products</h2>
+<div id="farmerProducts" class="products"></div>
+</div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="adminDashboard" class="hidden">
+<div class="topbar">
+<h2>🛡️ Admin Dashboard</h2>
+<button class="red" onclick="logout()">Logout</button>
+</div>
+<div class="card">
+<h3>Welcome, Admin</h3>
+<p>Review farmer products and approve or reject them.</p>
+<div id="adminStats"></div>
+</div>
+<div class="card">
+<h2>Pending Products</h2>
+<div id="pendingProducts" class="products"></div>
+</div>
+<div class="card">
+<h2>Approved Products</h2>
+<div id="approvedProducts" class="products"></div>
+</div>
+<div class="card">
+<h2>Rejected Products</h2>
+<div id="rejectedProducts" class="products"></div>
+</div>
+</section>
+
+<!-- CUSTOMER DASHBOARD -->
+<section id="customerDashboard" class="hidden">
+<div class="topbar">
+<h2>🛒 Customer Marketplace</h2>
+<button class="red" onclick="logout()">Logout</button>
+</div>
+<div class="card">
+<h3>Welcome, <span id="customerName"></span></h3>
+<p>Explore products approved by the Admin.</p>
+<input id="searchProducts" placeholder="Search products..." oninput="renderCustomerProducts()">
+</div>
+<div class="card">
+<h2>Available Products</h2>
+<div id="customerProducts" class="products"></div>
+</div>
+</section>
+
+</div>
+
+<footer>© 2026 RYTHU MART | Supporting Farmers 🌱</footer>
+
+<script>
+const ADMIN_EMAIL = "roopsagarchennu@gmail.com";
+const ADMIN_PASSWORD = "Sagar@2008";
+
+let selectedRole = "";
+let currentUser = null;
+
+function getUsers(){
+ return JSON.parse(localStorage.getItem("rythu_users") || "[]");
+}
+function saveUsers(users){
+ localStorage.setItem("rythu_users",JSON.stringify(users));
+}
+function getProducts(){
+ return JSON.parse(localStorage.getItem("rythu_products") || "[]");
+}
+function saveProducts(products){
+ localStorage.setItem("rythu_products",JSON.stringify(products));
+}
+
+function hideAll(){
+ ["home","register","login","farmerDashboard","adminDashboard","customerDashboard"]
+ .forEach(id=>document.getElementById(id).classList.add("hidden"));
+}
+function goHome(){
+ hideAll();
+ document.getElementById("home").classList.remove("hidden");
+}
+function showRegister(role){
+ selectedRole=role;
+ hideAll();
+ document.getElementById("register").classList.remove("hidden");
+ document.getElementById("registerRoleText").textContent=role+" Registration";
+ document.getElementById("registerForm").reset();
+}
+function showLogin(role){
+ selectedRole=role;
+ hideAll();
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("loginRoleText").textContent=role+" Login";
+ document.getElementById("loginForm").reset();
+}
+
+document.getElementById("registerForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const name=document.getElementById("regName").value.trim();
+ const email=document.getElementById("regEmail").value.trim().toLowerCase();
+ const mobile=document.getElementById("regMobile").value.trim();
+ const password=document.getElementById("regPassword").value;
+ const confirm=document.getElementById("regConfirm").value;
+
+ if(password!==confirm){
+  alert("Passwords do not match!");
+  return;
+ }
+ if(email===ADMIN_EMAIL){
+  alert("This email is reserved for Admin.");
+  return;
+ }
+ const users=getUsers();
+ if(users.some(u=>u.email===email)){
+  alert("This email is already registered. Please login.");
+  return;
+ }
+ users.push({name,email,mobile,password,role:selectedRole});
+ saveUsers(users);
+ alert("Account created successfully! Please login.");
+ showLogin(selectedRole);
+ document.getElementById("loginEmail").value=email;
+});
+
+document.getElementById("loginForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ const password=document.getElementById("loginPassword").value;
+
+ if(selectedRole==="Admin"){
+  if(email===ADMIN_EMAIL && password===ADMIN_PASSWORD){
+   currentUser={name:"Admin",email:ADMIN_EMAIL,role:"Admin"};
+   openDashboard();
+  }else{
+   alert("Invalid Admin email or password.");
+  }
+  return;
+ }
+
+ const user=getUsers().find(u=>u.email===email && u.password===password && u.role===selectedRole);
+ if(!user){
+  alert("Invalid login details or account type. Please check and try again.");
+  return;
+ }
+ currentUser=user;
+ openDashboard();
+});
+
+function openDashboard(){
+ hideAll();
+ if(currentUser.role==="Admin"){
+  document.getElementById("adminDashboard").classList.remove("hidden");
+  renderAdmin();
+ }else if(currentUser.role==="Farmer"){
+  document.getElementById("farmerDashboard").classList.remove("hidden");
+  document.getElementById("farmerName").textContent=currentUser.name;
+  renderFarmer();
+ }else{
+  document.getElementById("customerDashboard").classList.remove("hidden");
+  document.getElementById("customerName").textContent=currentUser.name;
+  renderCustomerProducts();
+ }
+}
+
+function logout(){
+ currentUser=null;
+ goHome();
+}
+
+function makeProductCard(p,admin=false){
+ const image=p.image
+ ? `<img src="${p.image}" alt="Product image">`
+ : `<div class="empty">🌱 No image uploaded</div>`;
+ let actions="";
+ if(admin && p.status==="PENDING"){
+  actions=`
+  <button onclick="approveProduct('${p.id}')">Approve</button>
+  <button class="red" onclick="rejectProduct('${p.id}')">Reject</button>`;
+ }
+ return `
+ <div class="product">
+ ${image}
+ <h3>${escapeHTML(p.name)}</h3>
+ <p><b>Category:</b> ${escapeHTML(p.category)}</p>
+ <p><b>Price:</b> ₹${Number(p.price).toFixed(2)}</p>
+ <p><b>Quantity:</b> ${escapeHTML(p.quantity)}</p>
+ <p><b>Farmer:</b> ${escapeHTML(p.farmerName)}</p>
+ <p><b>Description:</b> ${escapeHTML(p.description || "Not provided")}</p>
+ <p class="status ${p.status}">Status: ${p.status}</p>
+ ${p.reason?`<p><b>Reason:</b> ${escapeHTML(p.reason)}</p>`:""}
+ ${actions}
+ </div>`;
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function renderFarmer(){
+ const products=getProducts().filter(p=>p.farmerEmail===currentUser.email);
+ document.getElementById("farmerProducts").innerHTML=
+ products.length?products.map(p=>makeProductCard(p)).join("")
+ :'<p class="empty">You have not submitted any products yet.</p>';
+}
+
+document.getElementById("productForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const file=document.getElementById("productImage").files[0];
+
+ function submitProduct(image){
+  const products=getProducts();
+  products.push({
+   id:Date.now().toString(),
+   farmerName:currentUser.name,
+   farmerEmail:currentUser.email,
+   name:document.getElementById("productName").value.trim(),
+   category:document.getElementById("productCategory").value,
+   price:Number(document.getElementById("productPrice").value),
+   quantity:document.getElementById("productQuantity").value.trim(),
+   description:document.getElementById("productDescription").value.trim(),
+   image:image || "",
+   status:"PENDING",
+   reason:""
+  });
+  saveProducts(products);
+  document.getElementById("productForm").reset();
+  alert("Product submitted! It will appear to customers only after Admin approval.");
+  renderFarmer();
+ }
+
+ if(file){
+  if(file.size>2*1024*1024){
+   alert("Please choose an image smaller than 2 MB.");
+   return;
+  }
+  const reader=new FileReader();
+  reader.onload=()=>submitProduct(reader.result);
+  reader.readAsDataURL(file);
+ }else{
+  submitProduct("");
+ }
+});
+
+function renderAdmin(){
+ const products=getProducts();
+ const pending=products.filter(p=>p.status==="PENDING");
+ const approved=products.filter(p=>p.status==="APPROVED");
+ const rejected=products.filter(p=>p.status==="REJECTED");
+
+ document.getElementById("adminStats").innerHTML=`
+ <hr>
+ <p><b>Total submitted:</b> ${products.length}</p>
+ <p><b>Pending:</b> ${pending.length}</p>
+ <p><b>Approved:</b> ${approved.length}</p>
+ <p><b>Rejected:</b> ${rejected.length}</p>`;
+
+ document.getElementById("pendingProducts").innerHTML=
+ pending.length?pending.map(p=>makeProductCard(p,true)).join("")
+ :'<p class="empty">No pending products.</p>';
+
+ document.getElementById("approvedProducts").innerHTML=
+ approved.length?approved.map(p=>makeProductCard(p)).join("")
+ :'<p class="empty">No approved products.</p>';
+
+ document.getElementById("rejectedProducts").innerHTML=
+ rejected.length?rejected.map(p=>makeProductCard(p)).join("")
+ :'<p class="empty">No rejected products.</p>';
+}
+
+function approveProduct(id){
+ if(!currentUser || currentUser.role!=="Admin")return;
+ const products=getProducts();
+ const p=products.find(x=>x.id===id);
+ if(!p || p.status!=="PENDING")return;
+ p.status="APPROVED";
+ p.reason="";
+ saveProducts(products);
+ renderAdmin();
+ alert("Product approved successfully!");
+}
+
+function rejectProduct(id){
+ if(!currentUser || currentUser.role!=="Admin")return;
+ const reason=prompt("Enter rejection reason:");
+ if(reason===null)return;
+ const products=getProducts();
+ const p=products.find(x=>x.id===id);
+ if(!p || p.status!=="PENDING")return;
+ p.status="REJECTED";
+ p.reason=reason.trim() || "Not specified";
+ saveProducts(products);
+ renderAdmin();
+ alert("Product rejected.");
+}
+
+function renderCustomerProducts(){
+ const search=(document.getElementById("searchProducts").value || "").toLowerCase();
+ const products=getProducts().filter(p=>
+  p.status==="APPROVED" &&
+  (p.name.toLowerCase().includes(search) ||
+   p.category.toLowerCase().includes(search))
+ );
+ document.getElementById("customerProducts").innerHTML=
+ products.length?products.map(p=>makeProductCard(p)).join("")
+ :'<p class="empty">No approved products found.</p>';
+}
+
+goHome();
+</script>
+</body>
+</html>
